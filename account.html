@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Личный кабинет · ТАЙД</title>
+        <link rel="stylesheet" href="css/colors.css" />
+        <link rel="stylesheet" href="css/style.css" />
+        <link rel="stylesheet" href="css/account.css" />
+        <script type="module" src="js/account.js"></script>
+    </head>
+    <body>
+        <header class="header container">
+            <a class="logo" href="index.html">ТАЙД<span>.</span></a>
+            <a class="home" href="index.html">На главную</a>
+            <button type="button" class="theme-toggle" role="switch" aria-label="Тёмная тема" aria-checked="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <g class="sun">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+                    </g>
+                    <path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+                </svg>
+            </button>
+            <button class="outline-button" id="logout" hidden>Выйти</button>
+        </header>
+        <p class="container" role="alert" id="error" hidden></p>
+        <main class="container dashboard" hidden>
+            <aside>
+                <div class="identity">
+                    <strong id="avatar"></strong>
+                    <div><b id="name"></b><small id="email"></small></div>
+                </div>
+                <nav aria-label="Личный кабинет">
+                    <a href="#sites">Мои сайты</a>
+                    <a href="#orders">Заказы в CRM</a>
+                    <a href="#plan">Подписка</a>
+                    <a href="#profile">Профиль</a>
+                </nav>
+            </aside>
+            <div class="workspace">
+                <section id="sites">
+                    <div class="section-title">
+                        <h1>Мои сайты</h1>
+                        <button class="primary-button" id="new-site">Создать сайт <span>+</span></button>
+                    </div>
+                    <div id="drafts"></div>
+                    <div class="empty" id="welcome">
+                        <svg viewBox="0 0 160 110" fill="none" aria-hidden="true">
+                            <rect x="25" y="12" width="118" height="82" rx="12" fill="var(--accent)" transform="rotate(8 84 53)" />
+                            <rect x="15" y="14" width="118" height="82" rx="12" fill="var(--surface)" stroke="var(--border)" />
+                            <path stroke="var(--border)" d="M15 35h118"/>
+                            <path stroke="var(--text-muted)" stroke-linecap="round" stroke-width="4" d="M27 25h.1m7 0h.1m7 0h.1"/>
+                            <rect x="27" y="46" width="40" height="38" rx="6" fill="var(--accent-soft)" />
+                            <path stroke="var(--text-secondary)" stroke-width="4" stroke-linecap="round" d="M79 51h38M79 62h25"/>
+                            <rect x="77" y="74" width="29" height="9" rx="4" fill="var(--accent)" />
+                        </svg>
+                        <h2>Создайте первый сайт</h2>
+                        <p>Начните с названия. Черновик сохранится в вашем кабинете.</p>
+                    </div>
+                </section>
+                <section id="orders" hidden>
+                    <h1>Заказы в CRM</h1>
+                    <div class="empty"><h2>Здесь появятся заказы</h2><p>Приём заявок с сайтов пока не подключён.</p></div>
+                </section>
+                <section id="plan" hidden>
+                    <h1>Подписка</h1>
+                    <div class="panel">
+                        <h2>Тестовый тариф</h2>
+                        <p id="period"></p>
+                        <button class="primary-button" id="activate">Активировать на 30 дней</button>
+                    </div>
+                </section>
+                <section id="profile" hidden>
+                    <h1>Профиль</h1>
+                    <form id="personal" class="login-form panel">
+                        <label for="address">Электронная почта</label>
+                        <input id="address" type="email" readonly />
+                    <div class="login-fields" id="profile-fields">
+                        <label for="first-name">Имя</label>
+                        <input id="first-name" name="first_name" autocomplete="given-name" maxlength="60" required />
+                        <label for="last-name">Фамилия</label>
+                        <input id="last-name" name="last_name" autocomplete="family-name" maxlength="60" required />
+                        <label for="phone">Телефон (необязательно)</label>
+                        <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="25" />
+                    </div>
+                        <button class="primary-button">Сохранить</button>
+                        <span id="saved" role="status"></span>
+                    </form>
+                </section>
+            </div>
+        </main>
+        <dialog class="login-dialog" aria-labelledby="draft-title">
+            <form class="login-form" id="draft">
+                <h2 id="draft-title">Новый сайт</h2>
+                <label for="title">Название сайта</label>
+                <input id="title" name="title" required maxlength="80" placeholder="Например, Студия цветов" />
+                <p id="draft-error" role="alert" hidden></p>
+                <button class="login-submit">Сохранить черновик</button>
+                <button class="cancel" type="button">Отмена</button>
+            </form>
+        </dialog>
+    </body>
+</html>

@@ -1,0 +1,53 @@
+/* Две темы: светлая синяя и тёмная. Все цвета страницы задаются здесь. */
+:root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-muted: #f7f8fb;
+    --surface-soft: #f3f4f7;
+    --surface-input: #fbfcfe;
+    --text: #15171c;
+    --text-secondary: #656a75;
+    --text-muted: #818792;
+    --text-faint: #a6acb7;
+    --accent: #1739ac;
+    --link: var(--accent);
+    --accent-hover: #102e92;
+    --accent-soft: #e8edff;
+    --on-accent: #ffffff;
+    --border: #e4e6ed;
+    --border-soft: #eef0f3;
+    --browser-dot: #d9dde5;
+    --glow: #e8edff;
+    --shadow: #1d2c661a;
+    --shadow-light: #1d2c6609;
+    --shadow-strong: #1d2c6622;
+    --accent-shadow: #1739ac27;
+    --accent-shadow-hover: #1739ac35;
+    --focus-ring: #1739ac1c;
+    --overlay: #151c2d7a;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #191919;
+    --surface: #242424;
+    --surface-muted: #202020;
+    --surface-soft: #313131;
+    --surface-input: #1d1d1d;
+    --text: #fafafa;
+    --text-secondary: #cccccc;
+    --text-muted: #adadad;
+    --text-faint: #969696;
+    --link: #a9bcff;
+    --accent-soft: #30364a;
+    --border: #414141;
+    --border-soft: #363636;
+    --browser-dot: #666666;
+    --glow: #333333;
+    --shadow: #00000055;
+    --shadow-light: #00000030;
+    --shadow-strong: #00000066;
+    --focus-ring: #a9bcff66;
+    --overlay: #000000aa;
+}

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+            name="description"
+            content="ТАЙД - создайте сайт для бизнеса и управляйте заказами в одном месте."
+        />
+        <title>ТАЙД - сайт, который принимает заказы за вас</title>
+        <link rel="stylesheet" href="css/colors.css" />
+        <link rel="stylesheet" href="css/style.css" />
+        <script src="js/main.js" type="module"></script>
+    </head>
+    <body>
+        <header class="header container">
+            <a class="logo" href="index.html">
+                ТАЙД
+                <span>.</span>
+            </a>
+            <nav aria-label="Главное меню">
+                <a href="#advantages">Возможности</a>
+                <a href="#how-it-works">Как это работает</a>
+            </nav>
+            <button type="button" class="theme-toggle" role="switch" aria-label="Тёмная тема" aria-checked="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <g class="sun">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+                    </g>
+                    <path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+                </svg>
+            </button>
+            <button
+                class="outline-button"
+                id="open-login"
+                type="button"
+                aria-haspopup="dialog"
+                aria-controls="login-dialog"
+            >
+                Войти
+            </button>
+        </header>
+        <main>
+            <section class="hero container">
+                <div class="hero-copy">
+                    <h1>
+                        Сайт, который
+                        <br />
+                        принимает
+                        <br />
+                        <span>заказы за вас.</span>
+                    </h1>
+                    <p class="description">
+                        Соберите сайт, принимайте заказы и управляйте ими в одном месте.
+                    </p>
+                    <button class="primary-button" id="create-site" type="button">
+                        Создать сайт
+                        <span>↗</span>
+                    </button>
+                </div>
+                <div class="hero-art" aria-label="Пример сайта и нового заказа">
+                    <div class="browser-card">
+                        <div class="browser-bar">
+                            <div class="dots">
+                                <i></i>
+                                <i></i>
+                                <i></i>
+                            </div>
+                            <span>your-site.tide.ru</span>
+                            <span>•••</span>
+                        </div>
+                        <div class="browser-content">
+                            <div class="preview-nav">
+                                <b>ВАША СТУДИЯ</b>
+                                <span>Услуги&nbsp;&nbsp;&nbsp; Контакты</span>
+                            </div>
+                            <h2>
+                                Красота начинается
+                                <br />
+                                с заботы о себе.
+                            </h2>
+                            <p>Выберите услугу и запишитесь в удобное время.</p>
+                            <div class="preview-button">
+                                Записаться
+                                <span>↗</span>
+                            </div>
+                            <div class="preview-services">
+                                <span>Маникюр</span>
+                                <span>Педикюр</span>
+                                <span>Уход</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="order-toast">
+                        <span class="check">✓</span>
+                        <div>
+                            <strong>Новый заказ</strong>
+                            <small>Маникюр · сегодня, 14:30</small>
+                        </div>
+                        <small>сейчас</small>
+                    </div>
+                </div>
+            </section>
+            <section class="advantages" id="advantages">
+                <div class="container advantages-grid">
+                    <div class="advantages-copy">
+                        <p class="eyebrow">ВОЗМОЖНОСТИ ТАЙД</p>
+                        <h2>
+                            Всё нужное -
+                            <br />
+                            рядом.
+                        </h2>
+                        <p>Больше не нужно собирать разные сервисы в одну сложную систему.</p>
+                    </div>
+                    <div class="features" id="how-it-works">
+                        <article class="feature">
+                            <span>01</span>
+                            <div>
+                                <h3>Сайт за пару минут</h3>
+                                <p>Расскажите о своём деле и покажите клиентам свои услуги.</p>
+                            </div>
+                            <b>↗</b>
+                        </article>
+                        <article class="feature">
+                            <span>02</span>
+                            <div>
+                                <h3>Заказы в CRM</h3>
+                                <p>Все заявки собраны в одном месте и всегда под рукой.</p>
+                            </div>
+                            <b>↗</b>
+                        </article>
+                        <article class="feature">
+                            <span>03</span>
+                            <div>
+                                <h3>Уведомления в Telegram</h3>
+                                <p>Узнавайте о новом заказе сразу после его оформления.</p>
+                            </div>
+                            <b>↗</b>
+                        </article>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <footer class="footer container">
+            <a class="logo" href="index.html">
+                ТАЙД
+                <span>.</span>
+            </a>
+            <span>© 2026 ТАЙД</span>
+            <span>Контакты</span>
+        </footer>
+        <dialog class="login-dialog" id="login-dialog" aria-labelledby="login-title">
+            <div class="login-header">
+                <button
+                    class="login-close"
+                    id="close-login"
+                    type="button"
+                    aria-label="Закрыть окно входа"
+                >
+                    ×
+                </button>
+            </div>
+            <h2 id="login-title">Войти в ТАЙД</h2>
+            <p class="login-description">Ваш сайт и заказы всегда под рукой.</p>
+            <form class="login-form" id="login-form" method="post">
+                <div class="login-fields" id="credentials">
+                    <label for="login-email">Электронная почта</label>
+                    <input
+                        id="login-email"
+                        name="email"
+                        type="email"
+                        placeholder="name@example.com"
+                        autocomplete="username" maxlength="254"
+                        required
+                    />
+                    <label for="login-password">Пароль</label>
+                    <input
+                        id="login-password"
+                        name="password"
+                        type="password"
+                        placeholder="Введите пароль"
+                        autocomplete="current-password"
+                        minlength="8"
+                        maxlength="128"
+                        required
+                    />
+                </div>
+                <button class="login-submit" type="submit">
+                    <strong id="submit-label">Войти</strong>
+                    <span aria-hidden="true">→</span>
+                </button>
+                <p class="login-message" id="login-message" role="status" hidden></p>
+            </form>
+            <p class="login-bottom">
+                <span id="auth-question">Первый раз в ТАЙД?</span>
+                <button type="button" id="auth-switch">Создать аккаунт</button>
+            </p>
+        </dialog>
+    </body>
+</html>

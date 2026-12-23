@@ -672,3 +672,21 @@ a {
     opacity: 0.6;
     cursor: wait;
 }
+
+.login-form input[aria-invalid="true"] {
+    border-color: var(--error);
+}
+
+.login-form input[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 16%, transparent);
+}
+
+.field-error, [role="alert"] {
+    color: var(--error);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.field-error {
+    margin-top: -4px;
+}

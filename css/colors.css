@@ -1,6 +1,7 @@
 /* Две темы: светлая синяя и тёмная. Все цвета страницы задаются здесь. */
 :root {
     color-scheme: light;
+    --error: #b42318;
     --bg: #ffffff;
     --surface: #ffffff;
     --surface-muted: #f7f8fb;
@@ -30,6 +31,7 @@
 
 :root[data-theme="dark"] {
     color-scheme: dark;
+    --error: #ff9c94;
     --bg: #191919;
     --surface: #242424;
     --surface-muted: #202020;

@@ -1,4 +1,4 @@
-import { element, request, type Account } from "./shared.js";
+import { element, request, reportError, setupValidation, type Account } from "./shared.js";
 
 type Mode = "login" | "register";
 const dialog = element<HTMLDialogElement>("#login-dialog");
@@ -9,9 +9,12 @@ const submit = element<HTMLButtonElement>(".login-submit");
 const email = element<HTMLInputElement>("#login-email");
 const password = element<HTMLInputElement>("#login-password");
 const message = element("#login-message");
+const clearErrors = setupValidation(form);
+form.addEventListener("input", () => message.hidden = true);
 let mode: Mode = "login";
 
 function render(next: Mode): void {
+    clearErrors();
     mode = next;
     const register = mode === "register";
     message.hidden = true;
@@ -28,13 +31,23 @@ function render(next: Mode): void {
     email.focus();
 }
 
-const ready = request<Account | null>("session").catch(() => null);
+const ready = request<Account | null>("session").catch(error => {
+    reportError(error, element("#session-error"));
+    return null;
+});
 ready.then(account => {
     if (account) {
         openButton.textContent = "Мой кабинет";
         openButton.removeAttribute("aria-haspopup");
         openButton.removeAttribute("aria-controls");
-    } else if (location.hash === "#login") render("login");
+    } else if (location.hash === "#expired" || location.hash === "#login") {
+        render("login");
+        if (location.hash === "#expired") {
+            message.textContent = "Сеанс истёк. Войдите снова.";
+            message.hidden = false;
+        }
+        history.replaceState(null, "", location.pathname);
+    }
 });
 
 openButton.addEventListener("click", async () => {
@@ -63,9 +76,7 @@ form.addEventListener("submit", async event => {
         const account = await request<Account>(mode, new FormData(form));
         location.assign(account.first_name ? "account.html" : "account.html#profile");
     } catch (error) {
-        message.textContent = error instanceof Error && !(error instanceof TypeError || error instanceof SyntaxError)
-            ? error.message : "Нет связи с сервером ТАЙД. Попробуйте ещё раз.";
-        message.hidden = false;
+        reportError(error, message);
     } finally {
         submit.disabled = switchButton.disabled = false;
     }

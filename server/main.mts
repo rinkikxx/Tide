@@ -1,3 +1,4 @@
+import { fieldError } from "../src/validation.ts";
 import express, { type Request, type ErrorRequestHandler } from "express";
 import { rateLimit } from "express-rate-limit";
 import { parseCookie } from "cookie";
@@ -15,7 +16,7 @@ app.disable("x-powered-by");
 app.use("/api", (req, res, next) => {
     res.set("Cache-Control", "no-store");
     const origin = req.get("origin");
-    if (origin && !origins.includes(origin)) return res.sendStatus(403);
+    if (origin && !origins.includes(origin)) return res.status(403).json({ error: "Действие с этого адреса запрещено." });
     if (origin) {
         res.set("Access-Control-Allow-Origin", origin);
         res.set("Access-Control-Allow-Credentials", "true");
@@ -24,9 +25,29 @@ app.use("/api", (req, res, next) => {
         res.vary("Origin");
     }
     if (req.method === "OPTIONS") return res.sendStatus(204);
-    if (req.method === "POST" && !req.is("application/json")) return res.sendStatus(415);
+    if (req.method === "POST" && !req.is("application/json")) return res.status(415).json({ error: "Ожидались данные в формате JSON." });
     next();
 }, express.json({ limit: "4kb" }));
+
+const inputs: Record<string, string[]> = {
+    "/register": ["email", "password"],
+    "/login": ["email", "password"],
+    "/profile": ["first_name", "last_name", "phone"],
+    "/draft": ["title"]
+};
+
+app.use("/api", (req, res, next) => {
+    if (req.method !== "POST") return next();
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+        return res.status(400).json({ error: "Проверьте формат отправленных данных." });
+    }
+    for (const field of inputs[req.path.toLowerCase().replace(/\/$/, "")] ?? []) {
+        if (field === "phone" && req.body.phone === undefined) continue;
+        const error = fieldError(field, req.body[field]);
+        if (error) return res.status(400).json({ field, error });
+    }
+    next();
+});
 
 function derive(password: string, salt: string): Promise<Buffer> {
     return new Promise((resolve, reject) => {
@@ -45,22 +66,15 @@ const limit = rateLimit({
 });
 
 app.post(["/api/register", "/api/login"], limit, async (req, res) => {
-    const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
-    const password = req.body.password;
-    if (email.length > 254 || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email)) {
-        return res.status(400).json({ error: "Проверьте адрес электронной почты." });
-    }
-    if (typeof password !== "string" || password.length < 8 || password.length > 128) {
-        return res.status(400).json({ error: "Пароль должен содержать от 8 до 128 символов." });
-    }
-
+    const { email: address, password } = req.body;
+    const email = address.trim().toLowerCase();
     let account: Account;
     if (req.path === "/api/register") {
         const salt = randomBytes(16).toString("hex");
         const hash = (await derive(password, salt)).toString("hex");
         const created = await query<Account>(`INSERT INTO tide_private.accounts (email, password_hash)
             VALUES ($1, $2) ON CONFLICT (email) DO NOTHING RETURNING ${fields}`, [email, salt + ":" + hash]);
-        if (!created) return res.status(409).json({ error: "Эта почта уже зарегистрирована. Войдите в аккаунт." });
+        if (!created) return res.status(409).json({ field: "email", error: "Эта почта уже зарегистрирована. Войдите в аккаунт." });
         account = created;
     } else {
         const found = await query<Account & { password_hash: string }>(
@@ -87,16 +101,10 @@ app.get("/api/session", async (req, res) => {
 });
 
 app.post("/api/profile", async (req, res) => {
-    const { first_name, last_name, phone } = req.body;
-    if (![first_name, last_name].every(value => typeof value === "string" && value.trim() && value.length <= 60)) {
-        return res.status(400).json({ error: "Введите имя и фамилию." });
-    }
-    if (typeof phone !== "string" || (phone && !/^\+?[\d ()-]{7,24}$/.test(phone)) || (phone && phone.replace(/\D/g, "").length < 7)) {
-        return res.status(400).json({ error: "Проверьте номер телефона." });
-    }
+    const { first_name, last_name, phone = "" } = req.body;
     const account = await query<Account>(`UPDATE tide_private.accounts SET first_name=$1, last_name=$2, phone=NULLIF($3,'')
         WHERE id=(SELECT account_id FROM tide_private.sessions WHERE token_hash=$4 AND expires_at>now())
-        RETURNING ${fields}`, [first_name.trim(), last_name.trim(), phone, session(req)]);
+        RETURNING ${fields}`, [first_name.trim(), last_name.trim(), phone.trim(), session(req)]);
     if (!account) return res.status(401).json({ error: "Сеанс истёк. Войдите снова." });
     res.json(account);
 });
@@ -127,21 +135,30 @@ app.post("/api/trial", async (req, res) => {
 
 app.post("/api/draft", async (req, res) => {
     const { id, title } = req.body;
-    if (typeof title !== "string" || !title.trim() || title.length > 80 || typeof id !== "string") {
-        return res.status(400).json({ error: "Введите название до 80 символов." });
+    if (typeof id !== "string") {
+        return res.status(400).json({ error: "Не удалось определить черновик. Обновите страницу." });
     }
     const result = id
         ? await query(`UPDATE tide_private.drafts SET title=$2 WHERE owner_id=${owner}
             AND id::text=$3 RETURNING id, title`, [session(req), title.trim(), id])
         : await query(`INSERT INTO tide_private.drafts (owner_id, title)
             SELECT id, $2 FROM tide_private.accounts WHERE id=${owner} RETURNING id, title`, [session(req), title.trim()]);
-    if (!result) return res.status(403).json({ error: "Нет доступа к черновику. Обновите страницу." });
+    if (!result) {
+        const active = await query(`SELECT id FROM tide_private.accounts WHERE id=${owner}`, [session(req)]);
+        if (!active) return res.status(401).json({ error: "Сеанс истёк. Войдите снова." });
+        return res.status(404).json({ error: "Черновик не найден или недоступен. Обновите список сайтов." });
+    }
     res.json(result);
 });
 
 const handleError: ErrorRequestHandler = (error, req, res, next) => {
     console.error(error.code ?? error.name);
-    res.status(error.status ?? 500).json({ error: "Не удалось выполнить запрос. Попробуйте ещё раз." });
+    const status = error.status ?? 500;
+    const message = status === 413 ? "Слишком большой объём данных." :
+        status === 400 ? "Некорректный формат данных." :
+        req.method === "GET" ? "Не удалось загрузить данные. Обновите страницу." :
+        "Не удалось выполнить действие. Повторите попытку позже.";
+    res.status(status).json({ error: message });
 };
 app.use(handleError);
 for (const folder of ["css", "js", "assets"]) app.use("/" + folder, express.static(folder));

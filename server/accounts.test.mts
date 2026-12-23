@@ -41,11 +41,17 @@ test("Регистрация, профиль, выход и повторный �
     }
     try {
         const user = { email: "test@example.org", password: "example-1234" };
-        await call("register", { ...user, password: "short" }, 400);
+        assert.equal((await call("register", {}, 400)).field, "email");
+        assert.equal((await call("register", { ...user, email: "abc@" }, 400)).field, "email");
+        assert.equal((await call("register", { ...user, password: "short" }, 400)).field, "password");
         assert.equal((await call("register", user)).email, user.email);
         await call("register", { ...user, email: "TEST@example.org" }, 409);
         const profile = { first_name: "Анна", last_name: "Иванова", phone: "" };
         await call("profile", profile);
+        assert.equal((await call("profile", { ...profile, first_name: "  " }, 400)).field, "first_name");
+        assert.equal((await call("profile", { ...profile, phone: "abc" }, 400)).field, "phone");
+        await call("draft", { id: "", title: " " }, 400);
+        await call("draft", { id: "missing", title: "Сайт" }, 404);
         assert.equal((await call("session")).first_name, "Анна");
         const draft = await call("draft", { id: "", title: "Студия" });
         await call("draft", { id: draft.id, title: "Студия цветов" });
@@ -54,9 +60,10 @@ test("Регистрация, профиль, выход и повторный �
         assert.deepEqual(await call("trial", {}), trial);
         await call("logout", {});
         await call("dashboard", undefined, 401);
+        await call("draft", { id: "", title: "Сайт" }, 401);
         await call("register", { ...user, email: "other@example.org" });
         assert.deepEqual(await call("dashboard"), { drafts: [], trial_until: null });
-        await call("draft", { id: draft.id, title: "Чужой" }, 403);
+        await call("draft", { id: draft.id, title: "Чужой" }, 404);
         await call("logout", {});
         assert.equal(await call("session"), null);
         await call("profile", profile, 401);

@@ -1,4 +1,4 @@
-import { element, request } from "./shared.js";
+import { element, request, reportError, setupValidation } from "./shared.js";
 const dialog = element("#login-dialog");
 const form = element("#login-form");
 const openButton = element("#open-login");
@@ -7,8 +7,11 @@ const submit = element(".login-submit");
 const email = element("#login-email");
 const password = element("#login-password");
 const message = element("#login-message");
+const clearErrors = setupValidation(form);
+form.addEventListener("input", () => message.hidden = true);
 let mode = "login";
 function render(next) {
+    clearErrors();
     mode = next;
     const register = mode === "register";
     message.hidden = true;
@@ -25,15 +28,24 @@ function render(next) {
         dialog.showModal();
     email.focus();
 }
-const ready = request("session").catch(() => null);
+const ready = request("session").catch(error => {
+    reportError(error, element("#session-error"));
+    return null;
+});
 ready.then(account => {
     if (account) {
         openButton.textContent = "Мой кабинет";
         openButton.removeAttribute("aria-haspopup");
         openButton.removeAttribute("aria-controls");
     }
-    else if (location.hash === "#login")
+    else if (location.hash === "#expired" || location.hash === "#login") {
         render("login");
+        if (location.hash === "#expired") {
+            message.textContent = "Сеанс истёк. Войдите снова.";
+            message.hidden = false;
+        }
+        history.replaceState(null, "", location.pathname);
+    }
 });
 openButton.addEventListener("click", async () => {
     if (await ready)
@@ -67,9 +79,7 @@ form.addEventListener("submit", async (event) => {
         location.assign(account.first_name ? "account.html" : "account.html#profile");
     }
     catch (error) {
-        message.textContent = error instanceof Error && !(error instanceof TypeError || error instanceof SyntaxError)
-            ? error.message : "Нет связи с сервером ТАЙД. Попробуйте ещё раз.";
-        message.hidden = false;
+        reportError(error, message);
     }
     finally {
         submit.disabled = switchButton.disabled = false;

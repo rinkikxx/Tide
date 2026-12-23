@@ -1,4 +1,4 @@
-import { element, request, type Account } from "./shared.js";
+import { element, request, reportError, setupValidation, type Account } from "./shared.js";
 
 type Draft = { id: string; title: string };
 type Dashboard = { drafts: Draft[]; trial_until: string | null };
@@ -9,6 +9,9 @@ const title = element<HTMLInputElement>("#title");
 const errorBox = element("#error");
 const logout = element<HTMLButtonElement>("#logout");
 const activate = element<HTMLButtonElement>("#activate");
+const clearDraft = setupValidation(draftForm);
+setupValidation(profile);
+draftForm.oninput = () => element("#draft-error").hidden = true;
 let drafts: Draft[] = [];
 let editing = "";
 
@@ -24,6 +27,7 @@ function displayProfile(user: Account): void {
 }
 
 function edit(draft?: Draft): void {
+    clearDraft();
     editing = draft?.id ?? "";
     title.value = draft?.title ?? "";
     element("#draft-title").textContent = draft ? "Название сайта" : "Новый сайт";
@@ -81,9 +85,7 @@ async function run(task: () => Promise<void>, button?: HTMLButtonElement): Promi
     try {
         await task();
     } catch (error) {
-        alert.textContent = error instanceof Error && !(error instanceof TypeError || error instanceof SyntaxError)
-            ? error.message : "Не удалось связаться с сервером. Обновите страницу.";
-        alert.hidden = false;
+        reportError(error, alert);
     } finally {
         if (button) button.disabled = false;
     }
@@ -103,10 +105,14 @@ draftForm.onsubmit = event => {
         modal.close();
     }, element<HTMLButtonElement>("#draft .login-submit"));
 };
-profile.oninput = () => element("#saved").textContent = "";
+profile.oninput = () => {
+    element("#saved").textContent = "";
+    errorBox.hidden = true;
+};
 profile.onsubmit = event => {
     event.preventDefault();
     void run(async () => {
+        element("#saved").textContent = "";
         displayProfile(await request<Account>("profile", new FormData(profile)));
         element("#saved").textContent = "Данные сохранены";
     }, element<HTMLButtonElement>("#personal button"));

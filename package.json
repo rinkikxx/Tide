@@ -1,6 +1,7 @@
 {
     "name": "tide",
     "private": true,
+    "type": "module",
     "scripts": {
         "build": "tsc && tsc -p server",
         "watch": "tsc --watch",

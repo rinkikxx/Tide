@@ -1,4 +1,4 @@
-import { element, request } from "./shared.js";
+import { element, request, reportError, setupValidation } from "./shared.js";
 const profile = element("#personal");
 const modal = element("dialog");
 const draftForm = element("#draft");
@@ -6,6 +6,9 @@ const title = element("#title");
 const errorBox = element("#error");
 const logout = element("#logout");
 const activate = element("#activate");
+const clearDraft = setupValidation(draftForm);
+setupValidation(profile);
+draftForm.oninput = () => element("#draft-error").hidden = true;
 let drafts = [];
 let editing = "";
 function displayProfile(user) {
@@ -19,6 +22,7 @@ function displayProfile(user) {
     element("#phone").value = user.phone ?? "";
 }
 function edit(draft) {
+    clearDraft();
     editing = draft?.id ?? "";
     title.value = draft?.title ?? "";
     element("#draft-title").textContent = draft ? "Название сайта" : "Новый сайт";
@@ -77,9 +81,7 @@ async function run(task, button) {
         await task();
     }
     catch (error) {
-        alert.textContent = error instanceof Error && !(error instanceof TypeError || error instanceof SyntaxError)
-            ? error.message : "Не удалось связаться с сервером. Обновите страницу.";
-        alert.hidden = false;
+        reportError(error, alert);
     }
     finally {
         if (button)
@@ -100,10 +102,14 @@ draftForm.onsubmit = event => {
         modal.close();
     }, element("#draft .login-submit"));
 };
-profile.oninput = () => element("#saved").textContent = "";
+profile.oninput = () => {
+    element("#saved").textContent = "";
+    errorBox.hidden = true;
+};
 profile.onsubmit = event => {
     event.preventDefault();
     void run(async () => {
+        element("#saved").textContent = "";
         displayProfile(await request("profile", new FormData(profile)));
         element("#saved").textContent = "Данные сохранены";
     }, element("#personal button"));
